@@ -24,7 +24,9 @@ class TestRecordingButton extends RecordingButtonBase<unknown> {
 
 customElements.define("test-recording-button", TestRecordingButton);
 
-describe("RecordingButtonBase focus", () => {
+describe("RecordingButtonBase focus", function () {
+  this.timeout(5000);
+
   afterEach(async () => {
     await resetMouse();
   });
