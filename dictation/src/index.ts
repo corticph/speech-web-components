@@ -15,6 +15,7 @@ export type {
   KeybindingInputEventDetail,
   LanguageChangedEventDetail,
   LanguagesChangedEventDetail,
+  MediaStreamChangedEventDetail,
   NetworkActivityEventDetail,
   RecordingDevicesChangedEventDetail,
   RecordingStateChangedEventDetail,
