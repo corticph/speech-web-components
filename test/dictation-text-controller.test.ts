@@ -18,6 +18,7 @@ import {
 
 // Keep native keyboard and mouse tests in one browser session.
 import "../test-support/settings-menu-focus.js";
+import "../test-support/recording-button-focus.js";
 
 class TextTestDictation extends LitElement {
   recordingState: RecordingStateChangedEventDetail["state"] = "stopped";
