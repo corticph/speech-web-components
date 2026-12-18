@@ -1,4 +1,5 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
+import { mediaStreamChangedEvent } from "../utils/events.js";
 import {
   calculateAudioLevel,
   createAudioAnalyzer,
@@ -76,6 +77,8 @@ export class MediaController implements ReactiveController {
         this.#dataHandler(event.data);
       }
     };
+
+    this.host.dispatchEvent(mediaStreamChangedEvent(this.#mediaStream));
   }
 
   getAudioLevel(): number {
@@ -124,6 +127,9 @@ export class MediaController implements ReactiveController {
       this.#mediaRecorder.ondataavailable = null;
     }
 
+    const shouldNotifyStreamReleased =
+      this.#mediaStream !== null && this.#mediaRecorder !== null;
+
     if (this.#mediaStream) {
       this.#mediaStream.getTracks().forEach((track) => {
         track.stop();
@@ -155,6 +161,10 @@ export class MediaController implements ReactiveController {
     this.#onTrackEnded = undefined;
     this.#onAudioLevelChange = undefined;
     this.#dataHandler = undefined;
+
+    if (shouldNotifyStreamReleased) {
+      this.host.dispatchEvent(mediaStreamChangedEvent(null));
+    }
   }
 
   /**
