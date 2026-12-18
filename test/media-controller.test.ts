@@ -66,6 +66,24 @@ describe("MediaController media-stream-changed", () => {
     expect(streams[1]).to.equal(null);
   });
 
+  it("allows disconnection from a null stream listener", async () => {
+    let disconnected = false;
+    host.addEventListener("media-stream-changed", (event) => {
+      const stream = (event as CustomEvent<MediaStreamChangedEventDetail>)
+        .detail.stream;
+      if (stream === null && !disconnected) {
+        disconnected = true;
+        controller.hostDisconnected();
+      }
+    });
+
+    await controller.initialize();
+    await controller.cleanup();
+
+    expect(streams).to.have.length(2);
+    expect(streams[1]).to.equal(null);
+  });
+
   it("releases the old stream before publishing the next one", async () => {
     await controller.initialize();
     const first = streams[0];

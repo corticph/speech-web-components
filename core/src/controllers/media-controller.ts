@@ -127,10 +127,10 @@ export class MediaController implements ReactiveController {
       this.#mediaRecorder.ondataavailable = null;
     }
 
+    const shouldNotifyStreamReleased =
+      this.#mediaStream !== null && this.#mediaRecorder !== null;
+
     if (this.#mediaStream) {
-      if (this.#mediaRecorder) {
-        this.host.dispatchEvent(mediaStreamChangedEvent(null));
-      }
       this.#mediaStream.getTracks().forEach((track) => {
         track.stop();
       });
@@ -161,6 +161,10 @@ export class MediaController implements ReactiveController {
     this.#onTrackEnded = undefined;
     this.#onAudioLevelChange = undefined;
     this.#dataHandler = undefined;
+
+    if (shouldNotifyStreamReleased) {
+      this.host.dispatchEvent(mediaStreamChangedEvent(null));
+    }
   }
 
   /**
