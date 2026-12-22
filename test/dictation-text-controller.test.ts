@@ -135,6 +135,25 @@ describe("DictationTextController", () => {
     );
   }
 
+  function wordTranscript(
+    dictation: TextTestDictation,
+    words: [text: string, isFinal: boolean][],
+    start = 0,
+  ) {
+    dictation.dispatchEvent(
+      transcriptEvent({
+        data: words.map(([text, isFinal], index) => ({
+          end: start + index + 1,
+          isFinal,
+          rawTranscriptText: text,
+          start: start + index,
+          text,
+        })),
+        type: "transcript",
+      }),
+    );
+  }
+
   function input(
     field: HTMLTextAreaElement | HTMLInputElement,
     text: string,
@@ -388,6 +407,41 @@ describe("DictationTextController", () => {
     state("initializing");
     transcript(dictation, "ignored", true, 1);
     expect(field.value).to.equal("FINAL");
+  });
+
+  it("merges word-level transcript lists into one segment and ignores empty lists", async () => {
+    const { dictation, field, state } = await setup();
+
+    field.focus();
+    state("recording", true);
+    wordTranscript(dictation, [["hel", false]]);
+    expect(field.value).to.equal("hel");
+    wordTranscript(dictation, []);
+    expect(field.value).to.equal("hel");
+    wordTranscript(dictation, [
+      ["hello", true],
+      ["world", true],
+    ]);
+    expect(field.value).to.equal("hello world");
+  });
+
+  it("treats a word-level list as interim unless every word is final", async () => {
+    const { dictation, field, state } = await setup({
+      transcriptMode: "final",
+    });
+
+    field.focus();
+    state("recording", true);
+    wordTranscript(dictation, [
+      ["hello", true],
+      ["wor", false],
+    ]);
+    expect(field.value).to.equal("");
+    wordTranscript(dictation, [
+      ["hello", true],
+      ["world", true],
+    ]);
+    expect(field.value).to.equal("hello world");
   });
 
   it("spaces both existing-text boundaries in textareas and inputs without changing supplied whitespace or punctuation", async () => {
