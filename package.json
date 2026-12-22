@@ -35,7 +35,7 @@
     "@web/dev-server-esbuild": "2.0.1",
     "@web/test-runner": "^1.0.1",
     "@web/test-runner-commands": "^1.1.1",
-    "concurrently": "^8.2.2",
+    "concurrently": "^10.1.0",
     "esbuild": "^0.28.2",
     "husky": "^8.0.0",
     "lint-staged": "^15.2.7",
