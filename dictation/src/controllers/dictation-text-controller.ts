@@ -255,6 +255,29 @@ function boundarySeparator(
   return ",.:;!?)]}%'/-".includes(after) ? "" : " ";
 }
 
+/**
+ * Transcript data is one segment, or a list of word items when `wordLevel` is
+ * enabled. Merge a list into a single segment so insertion works the same way.
+ */
+function toSegment(
+  data: Corti.TranscribeTranscriptMessageData,
+): Corti.TranscribeTranscriptData | undefined {
+  if (!Array.isArray(data)) return data;
+
+  const [first] = data;
+  const last = data[data.length - 1];
+
+  if (!first || !last) return undefined;
+
+  return {
+    end: last.end,
+    isFinal: data.every((item) => item.isFinal),
+    rawTranscriptText: data.map((item) => item.rawTranscriptText).join(" "),
+    start: first.start,
+    text: data.map((item) => item.text).join(" "),
+  };
+}
+
 function isTextField(value: unknown): value is DictationTextField {
   return (
     value instanceof HTMLTextAreaElement ||
@@ -705,9 +728,11 @@ export class DictationTextController extends EventTarget {
     )
       return;
 
-    const { data } = (event as CustomEvent<Corti.TranscribeTranscriptMessage>)
-      .detail;
+    const data = toSegment(
+      (event as CustomEvent<Corti.TranscribeTranscriptMessage>).detail.data,
+    );
 
+    if (!data) return;
     if (!data.isFinal && this.#options.transcriptMode === "final") return;
     if (!this.#reconcile(session)) return;
 

@@ -2,6 +2,7 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "baseUrl": ".",
+    "experimentalDecorators": true,
     "useDefineForClassFields": false,
     "paths": {
       "@core/*": ["core/src/*"]
