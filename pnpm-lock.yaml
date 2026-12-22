@@ -86,9 +86,6 @@ importers:
       typescript:
         specifier: ^5.5.3
         version: 5.9.3
-      vite:
-        specifier: ^8.4.5
-        version: 8.4.5(@types/node@25.9.1)(esbuild@0.25.12)(terser@5.48.0)(yaml@2.9.0)
 
   ambient:
     dependencies:
