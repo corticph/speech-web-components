@@ -40,7 +40,7 @@
     "husky": "^8.0.0",
     "lint-staged": "^15.2.7",
     "lit": "^3.3.3",
-    "sinon": "^19.0.2",
+    "sinon": "^21.1.2",
     "storybook": "10.6.11",
     "tslib": "^2.6.3",
     "typescript": "^5.5.3"
